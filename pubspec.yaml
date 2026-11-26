@@ -88,6 +88,7 @@ dependencies:
       url: https://github.com/bggRGjQaUbCoE/extended_nested_scroll_view.git
       ref: dev
   ffi: ^2.2.0
+  ffmpeg_kit_flutter_new_full: 3.0.0
   file_picker: ^13.1.0
   fixnum: ^1.1.1
   fl_chart: ^1.0.0

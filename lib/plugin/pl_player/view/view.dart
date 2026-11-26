@@ -38,6 +38,7 @@ import 'package:PiliPlus/pages/video/post_panel/view.dart';
 import 'package:PiliPlus/pages/video/widgets/header_control.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/bottom_control_type.dart';
+import 'package:PiliPlus/plugin/pl_player/widgets/ffmpeg_probe.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_status.dart';
 import 'package:PiliPlus/plugin/pl_player/models/double_tap_type.dart';
 import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
@@ -1855,10 +1856,16 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                             size: 20,
                             color: Colors.white,
                           ),
-                          onLongPress:
-                              (Platform.isAndroid || kDebugMode) && !isLive
-                              ? _screenshotWebp
-                              : null,
+                          onLongPress: isLive
+                              ? null
+                              : () => FfmpegProbe.run(
+                                  dir: tmpDirPath,
+                                  videoUrl: videoDetailController.videoUrl!,
+                                  audioUrl: videoDetailController.audioUrl,
+                                  start: plPlayerController
+                                          .positionInMilliseconds /
+                                      1000.0,
+                                ),
                           onTap: plPlayerController.takeScreenshot,
                         ),
                       ),
@@ -2057,6 +2064,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     );
   }
 
+  // ignore: unused_element
   Future<void> _screenshotWebp() async {
     final videoInfo = videoDetailController.data;
     final ids = videoInfo.dash!.video!.availableVideoQualities;
