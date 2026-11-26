@@ -333,6 +333,20 @@ List<SettingsModel> get playSettings => [
       setKey: SettingBoxKey.continuePlayInBackground,
       defaultVal: false,
     ),
+  const SwitchModel(
+    title: '应用内小窗',
+    subtitle: '非全屏时向全屏手势的反方向滑动播放器，返回上一页并以小窗继续播放',
+    leading: Icon(Icons.picture_in_picture_alt_outlined),
+    setKey: SettingBoxKey.inAppMiniPlayer,
+    defaultVal: true,
+  ),
+  const SwitchModel(
+    title: '跳转页面时自动小窗',
+    subtitle: '播放中从视频页打开其他页面时，以小窗继续播放',
+    leading: Icon(Icons.open_in_new),
+    setKey: SettingBoxKey.autoMiniPlayerOnLeave,
+    defaultVal: true,
+  ),
   if ((Platform.isAndroid && PiliAndroidHelper.isPipAvailable) ||
       (Platform.isIOS && IOSPipHelper.isAvailable))
     SwitchModel(

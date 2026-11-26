@@ -47,6 +47,8 @@ abstract final class SettingBoxKey {
       fullScreenGestureReverse = 'fullScreenGestureReverse',
       enableBackgroundPlay = 'enableBackgroundPlay',
       continuePlayInBackground = 'continuePlayInBackground',
+      inAppMiniPlayer = 'fork_inAppMiniPlayer',
+      autoMiniPlayerOnLeave = 'fork_autoMiniPlayerOnLeave',
       appRcmd = 'appRcmd',
       rcmdSource = 'rcmdSource',
       enableSaveLastData = 'enableSaveLastData',
