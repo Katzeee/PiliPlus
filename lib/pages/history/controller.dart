@@ -55,6 +55,12 @@ class HistoryController
       onReload();
     });
     historyStatus();
+    // 打开观看记录时同步一次云端，正在同步时沿用当前同步
+    if (type == null &&
+        account.mid != 0 &&
+        !localHistory.sessionState.isSyncing.value) {
+      unawaited(localHistory.startSync(accountMid: account.mid));
+    }
     queryData();
   }
 
