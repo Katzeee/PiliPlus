@@ -12,6 +12,7 @@ import 'package:PiliPlus/models_new/history/list.dart';
 import 'package:PiliPlus/pages/history/base_controller.dart';
 import 'package:PiliPlus/pages/history/controller.dart';
 import 'package:PiliPlus/pages/history/widgets/item.dart';
+import 'package:PiliPlus/pages/history/widgets/local_history.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:get/get.dart';
@@ -110,6 +111,7 @@ class _HistoryPageState extends State<HistoryPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ?_buildPauseTip,
+                    const LocalHistorySyncBar(),
                     TabBar(
                       controller: _historyController.tabController,
                       onTap: (index) {
@@ -159,6 +161,7 @@ class _HistoryPageState extends State<HistoryPage>
   AppBar get _buildAppBar => AppBar(
     title: const Text('观看记录'),
     actions: [
+      LocalHistoryFilterButton(state: _historyController.baseCtr),
       IconButton(
         tooltip: '搜索',
         onPressed: () => Get.toNamed('/historySearch'),
@@ -175,23 +178,7 @@ class _HistoryPageState extends State<HistoryPage>
             ),
           ),
           PopupMenuItem(
-            onTap: () => _historyController.baseCtr.onClearHistory(
-              context,
-              () {
-                _historyController.loadingState.value = const Success(null);
-                if (_historyController.tabController != null) {
-                  for (final item in _historyController.tabs) {
-                    try {
-                      Get.find<HistoryController>(
-                        tag: item.type,
-                      ).loadingState.value = const Success(
-                        null,
-                      );
-                    } catch (_) {}
-                  }
-                }
-              },
-            ),
+            onTap: () => _historyController.baseCtr.onClearHistory(context),
             child: const Text('清空观看记录'),
           ),
           PopupMenuItem(
@@ -221,6 +208,10 @@ class _HistoryPageState extends State<HistoryPage>
                     ctr: _historyController,
                     onDelete: (kid, business) =>
                         _historyController.delHistory(item),
+                    sourceBadge: LocalHistorySourceBadge(
+                      state: _historyController.baseCtr,
+                      item: item,
+                    ),
                   );
                 },
                 itemCount: response.length,
