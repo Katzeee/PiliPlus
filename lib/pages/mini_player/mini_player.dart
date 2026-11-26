@@ -37,6 +37,9 @@ abstract final class MiniPlayer {
   /// Hero tag of the page being reopened from the mini window.
   static String? _handoffTag;
 
+  /// Hero tag of the page whose next player init keeps the running media.
+  static String? _adoptingTag;
+
   /// Player gesture hook: the non-fullscreen swipe opposite to the
   /// fullscreen swipe.
   static void onSwipe(VideoDetailController? videoCtr) {
@@ -82,6 +85,7 @@ abstract final class MiniPlayer {
   static void _hold(VideoDetailController videoCtr, {required bool covered}) {
     // Hold a reference so the page's dispose does not release the player.
     PlPlayerController.getInstance();
+    _adoptingTag = null;
     _session.value = MiniPlayerSession(
       heroTag: videoCtr.heroTag,
       arguments: Map.of(videoCtr.args),
@@ -104,7 +108,7 @@ abstract final class MiniPlayer {
     if (session != null &&
         session.covered &&
         session.heroTag == videoCtr.heroTag) {
-      videoCtr.adoptMiniPlayer();
+      _adoptingTag = videoCtr.heroTag;
       _release();
     } else if (videoCtr.autoPlay) {
       close();
@@ -145,7 +149,16 @@ abstract final class MiniPlayer {
   static bool takeHandoff(String heroTag) {
     if (_handoffTag == null || _handoffTag != heroTag) return false;
     _handoffTag = null;
+    _adoptingTag = heroTag;
     _release();
+    return true;
+  }
+
+  /// Video page hook for player init: true once when the page with [heroTag]
+  /// keeps the running media instead of loading it again.
+  static bool takeAdoption(String heroTag) {
+    if (_adoptingTag != heroTag) return false;
+    _adoptingTag = null;
     return true;
   }
 

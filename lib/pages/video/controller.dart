@@ -417,7 +417,6 @@ class VideoDetailController extends GetxController
     pgcType = args['pgcType'];
     heroTag = args['heroTag'];
     if (MiniPlayer.takeHandoff(heroTag)) {
-      _miniHandoff = true;
       _autoPlay.value = videoState.value = true;
     }
     cover = RxString(args['cover'] ?? '');
@@ -761,17 +760,6 @@ class VideoDetailController extends GetxController
     return null;
   }
 
-  bool _miniHandoff = false;
-
-  /// The next [playerInit] keeps the media the mini player is running.
-  void adoptMiniPlayer() => _miniHandoff = true;
-
-  bool _takeMiniHandoff() {
-    final handoff = _miniHandoff;
-    _miniHandoff = false;
-    return handoff;
-  }
-
   Future<void> playerInit({
     bool? autoplay,
     bool autoFullScreenFlag = false,
@@ -780,7 +768,7 @@ class VideoDetailController extends GetxController
     if (seek == .zero) seek = null;
     seek ??= getFirstSegment();
     // 从小窗返回的页面沿用正在播放的媒体
-    if (!_takeMiniHandoff()) {
+    if (!MiniPlayer.takeAdoption(heroTag)) {
       await plPlayerController.setDataSource(
         isFileSource
             ? FileSource(
