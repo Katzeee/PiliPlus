@@ -11,9 +11,8 @@ import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models_new/history/list.dart';
 import 'package:PiliPlus/pages/history/base_controller.dart';
 import 'package:PiliPlus/pages/history/controller.dart';
-import 'package:PiliPlus/pages/history/local/local_history_controller.dart';
-import 'package:PiliPlus/pages/history/local/local_history_widgets.dart';
 import 'package:PiliPlus/pages/history/widgets/item.dart';
+import 'package:PiliPlus/pages/history/widgets/local_history.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:get/get.dart';
@@ -30,15 +29,15 @@ class HistoryPage extends StatefulWidget {
 
 class _HistoryPageState extends State<HistoryPage>
     with AutomaticKeepAliveClientMixin, GridMixin {
-  late final LocalHistoryController _historyController;
+  late final HistoryController _historyController;
 
   @override
   void initState() {
     super.initState();
-    _historyController = Get.put<HistoryController>(
-      LocalHistoryController(widget.type),
+    _historyController = Get.put(
+      HistoryController(widget.type),
       tag: widget.type ?? 'all',
-    ) as LocalHistoryController;
+    );
   }
 
   HistoryController currCtr([int? index]) {
@@ -162,7 +161,7 @@ class _HistoryPageState extends State<HistoryPage>
   AppBar get _buildAppBar => AppBar(
     title: const Text('观看记录'),
     actions: [
-      LocalHistoryFilterButton(state: _historyController.viewState),
+      LocalHistoryFilterButton(state: _historyController.baseCtr),
       IconButton(
         tooltip: '搜索',
         onPressed: () => Get.toNamed('/historySearch'),
@@ -179,7 +178,7 @@ class _HistoryPageState extends State<HistoryPage>
             ),
           ),
           PopupMenuItem(
-            onTap: () => _historyController.onClearHistory(context),
+            onTap: () => _historyController.baseCtr.onClearHistory(context),
             child: const Text('清空观看记录'),
           ),
           PopupMenuItem(
@@ -210,7 +209,7 @@ class _HistoryPageState extends State<HistoryPage>
                     onDelete: (kid, business) =>
                         _historyController.delHistory(item),
                     sourceBadge: LocalHistorySourceBadge(
-                      state: _historyController.viewState,
+                      state: _historyController.baseCtr,
                       item: item,
                     ),
                   );

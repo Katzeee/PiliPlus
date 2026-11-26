@@ -1,5 +1,5 @@
 import 'package:PiliPlus/models_new/history/list.dart';
-import 'package:PiliPlus/pages/history/local/local_history_state.dart';
+import 'package:PiliPlus/pages/history/base_controller.dart';
 import 'package:PiliPlus/services/local_history/local_history.dart';
 import 'package:PiliPlus/services/local_history/local_history_repository.dart';
 import 'package:get/get.dart';
@@ -14,7 +14,7 @@ class LocalHistorySourceBadge extends StatelessWidget {
     required this.item,
   });
 
-  final LocalHistoryState state;
+  final HistoryBaseController state;
   final HistoryItemModel item;
 
   @override
@@ -119,7 +119,7 @@ class LocalHistorySyncBar extends StatelessWidget {
 class LocalHistoryFilterButton extends StatelessWidget {
   const LocalHistoryFilterButton({super.key, required this.state});
 
-  final LocalHistoryState state;
+  final HistoryBaseController state;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +143,7 @@ class LocalHistoryFilterButton extends StatelessWidget {
 class _FilterSheet extends StatelessWidget {
   const _FilterSheet({required this.state});
 
-  final LocalHistoryState state;
+  final HistoryBaseController state;
 
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
@@ -171,7 +171,7 @@ class _FilterSheet extends StatelessWidget {
                   ChoiceChip(
                     label: const Text('最新优先'),
                     selected: current == HistorySortOrder.viewAtDesc,
-                    onSelected: (_) => state.apply(
+                    onSelected: (_) => state.applyQuery(
                       context,
                       sort: HistorySortOrder.viewAtDesc,
                     ),
@@ -179,7 +179,7 @@ class _FilterSheet extends StatelessWidget {
                   ChoiceChip(
                     label: const Text('最早优先'),
                     selected: current == HistorySortOrder.viewAtAsc,
-                    onSelected: (_) => state.apply(
+                    onSelected: (_) => state.applyQuery(
                       context,
                       sort: HistorySortOrder.viewAtAsc,
                     ),
@@ -217,13 +217,14 @@ class _FilterSheet extends StatelessWidget {
                   ChoiceChip(
                     label: const Text('全部'),
                     selected: current == null,
-                    onSelected: (_) => state.apply(context, clearDate: true),
+                    onSelected: (_) =>
+                        state.applyQuery(context, clearDate: true),
                   ),
                   for (final MapEntry(:key, :value) in presets.entries)
                     ChoiceChip(
                       label: Text(key),
                       selected: matches(value),
-                      onSelected: (_) => state.apply(context, date: value),
+                      onSelected: (_) => state.applyQuery(context, date: value),
                     ),
                   ChoiceChip(
                     label: Text(
@@ -257,7 +258,7 @@ class _FilterSheet extends StatelessWidget {
           ),
     );
     if (picked != null && context.mounted) {
-      await state.apply(context, date: picked);
+      await state.applyQuery(context, date: picked);
     }
   }
 }
