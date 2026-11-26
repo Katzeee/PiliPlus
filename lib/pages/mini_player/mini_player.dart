@@ -3,7 +3,6 @@ import 'dart:math' show max;
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
-import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:get/get.dart';
@@ -22,14 +21,6 @@ import 'package:media_kit_video/media_kit_video.dart';
 ///   covered in the stack. Tapping the window, or going back, returns to it
 ///   and it adopts the running player the same way.
 abstract final class MiniPlayer {
-  static const settingKey = 'fork_inAppMiniPlayer';
-  static bool get enabled =>
-      GStorage.setting.get(settingKey, defaultValue: true);
-
-  static const autoOnLeaveKey = 'fork_autoMiniPlayerOnLeave';
-  static bool get autoOnLeave =>
-      GStorage.setting.get(autoOnLeaveKey, defaultValue: true);
-
   static const _videoRoute = '/videoV';
 
   /// Pages that take the player over at once, so the window would only
@@ -49,7 +40,7 @@ abstract final class MiniPlayer {
   /// Player gesture hook: the non-fullscreen swipe opposite to the
   /// fullscreen swipe.
   static void onSwipe(VideoDetailController? videoCtr) {
-    if (videoCtr == null || !enabled) return;
+    if (videoCtr == null || !Pref.inAppMiniPlayer) return;
     enter(videoCtr);
   }
 
@@ -57,8 +48,8 @@ abstract final class MiniPlayer {
   /// over, and the page must keep the player running instead of pausing.
   static bool onVideoPagePushed(VideoDetailController videoCtr) {
     final player = videoCtr.plPlayerController;
-    if (!enabled ||
-        !autoOnLeave ||
+    if (!Pref.inAppMiniPlayer ||
+        !Pref.autoMiniPlayerOnLeave ||
         session != null ||
         !player.playerStatus.isPlaying ||
         player.isFullScreen.value ||
