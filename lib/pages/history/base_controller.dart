@@ -3,6 +3,7 @@ import 'package:PiliPlus/http/user.dart';
 import 'package:PiliPlus/services/local_history/local_history.dart';
 import 'package:PiliPlus/services/local_history/local_history_repository.dart';
 import 'package:PiliPlus/utils/accounts.dart';
+import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -15,7 +16,7 @@ class HistoryBaseController extends GetxController {
   RxBool enableMultiSelect = false.obs;
   RxInt checkedCount = 0.obs;
 
-  final account = Accounts.history;
+  Account get account => Accounts.history;
 
   // 各 tab 共用的排序与日期筛选
   final sortOrder = HistorySortOrder.viewAtDesc.obs;
