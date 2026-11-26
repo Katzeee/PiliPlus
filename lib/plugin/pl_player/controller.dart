@@ -126,6 +126,15 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   final RxBool longPressStatus = false.obs;
 
+  /// 长按倍速时手指已下滑到锁定区，松手后保留长按倍速
+  final RxBool longPressLocking = false.obs;
+
+  /// 本次长按发生在长按倍速下，用于退出倍速
+  final RxBool longPressExiting = false.obs;
+
+  /// 退出倍速的提示显示固定时长，与是否松手无关
+  final RxBool showLongPressExitHint = false.obs;
+
   final RxBool controlsLock = false.obs;
 
   final RxBool isFullScreen = false.obs;
@@ -1342,6 +1351,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     longPressTimer = null;
   }
 
+  Timer? _longPressExitHintTimer;
+
   /// 设置长按倍速状态 live模式下禁用
   Future<void> setLongPressStatus(bool val) async {
     if (isLive) {
@@ -1354,7 +1365,21 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       return;
     }
     if (val) {
-      if (playerStatus.isPlaying) {
+      longPressLocking.value = false;
+      // 已处于长按倍速时，长按退出倍速
+      longPressExiting.value =
+          !enableAutoLongPressSpeed && playbackSpeed == longPressSpeed;
+      if (longPressExiting.value) {
+        longPressStatus.value = val;
+        HapticFeedback.lightImpact();
+        showLongPressExitHint.value = true;
+        _longPressExitHintTimer?.cancel();
+        _longPressExitHintTimer = Timer(
+          const Duration(seconds: 1),
+          () => showLongPressExitHint.value = false,
+        );
+        await setPlaybackSpeed(1.0);
+      } else if (playerStatus.isPlaying) {
         longPressStatus.value = val;
         HapticFeedback.lightImpact();
         await setPlaybackSpeed(
@@ -1364,7 +1389,21 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     } else {
       // if (kDebugMode) debugPrint('$playbackSpeed');
       longPressStatus.value = val;
+      // 退出倍速与下滑锁定都已定下倍速
+      if (longPressExiting.value || longPressLocking.value) return;
       await setPlaybackSpeed(lastPlaybackSpeed);
+    }
+  }
+
+  /// 长按倍速时手指相对按下点的纵向位移：下滑越过阈值进入锁定区，上滑回来退出
+  void onLongPressMove(double dy) {
+    if (!longPressStatus.value || longPressExiting.value) {
+      return;
+    }
+    final locking = dy > 50;
+    if (locking != longPressLocking.value) {
+      longPressLocking.value = locking;
+      HapticFeedback.selectionClick();
     }
   }
 
@@ -1648,6 +1687,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     // 每次减1，最后销毁
     resetScreenRotation();
     cancelLongPressTimer();
+    _longPressExitHintTimer?.cancel();
     if (!_isCloseAll && _playerCount > 1) {
       _playerCount -= 1;
       _heartDuration = 0;

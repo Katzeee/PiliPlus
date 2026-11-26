@@ -1182,6 +1182,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         )
         ..onLongPressStart = ((_) =>
             plPlayerController.setLongPressStatus(true))
+        ..onLongPressMoveUpdate = ((details) =>
+            plPlayerController.onLongPressMove(details.offsetFromOrigin.dy))
         ..onLongPressEnd = ((_) => plPlayerController.setLongPressStatus(false))
         ..onLongPressCancel = (() =>
             plPlayerController.setLongPressStatus(false));
@@ -1388,7 +1390,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 child: Obx(
                   () => AnimatedOpacity(
                     curve: Curves.easeInOut,
-                    opacity: plPlayerController.longPressStatus.value
+                    opacity:
+                        (plPlayerController.longPressExiting.value
+                            ? plPlayerController.showLongPressExitHint.value
+                            : plPlayerController.longPressStatus.value)
                         ? 1.0
                         : 0.0,
                     duration: const Duration(milliseconds: 150),
@@ -1400,7 +1405,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       ),
                       child: Obx(
                         () => Text(
-                          '${plPlayerController.enableAutoLongPressSpeed ? (plPlayerController.longPressStatus.value ? plPlayerController.lastPlaybackSpeed : plPlayerController.playbackSpeed) * 2 : plPlayerController.longPressSpeed}倍速中',
+                          plPlayerController.longPressExiting.value
+                              ? '已恢复1.0倍速'
+                              : '${plPlayerController.enableAutoLongPressSpeed ? (plPlayerController.longPressStatus.value ? plPlayerController.lastPlaybackSpeed : plPlayerController.playbackSpeed) * 2 : plPlayerController.longPressSpeed}倍速中 · ${plPlayerController.longPressLocking.value ? '松手锁定' : '下滑锁定'}',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 13,
